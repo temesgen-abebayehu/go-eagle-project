@@ -7,6 +7,7 @@ var (
 	ErrCategoryNotFound    = errors.New("category not found")
 	ErrCategoryNameTaken   = errors.New("category name already exists")
 	ErrTransactionNotFound = errors.New("transaction not found")
+	ErrReportNotFound      = errors.New("report not found")
 	ErrInvalidInput        = errors.New("invalid input")
 	ErrEmailTaken          = errors.New("email already in use")
 	ErrInvalidCredentials  = errors.New("invalid credentials")

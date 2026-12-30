@@ -34,6 +34,8 @@ func statusFor(err error) int {
 		return http.StatusConflict
 	case errors.Is(err, model.ErrTransactionNotFound):
 		return http.StatusNotFound
+	case errors.Is(err, model.ErrReportNotFound):
+		return http.StatusNotFound
 	case errors.Is(err, model.ErrEmailTaken):
 		return http.StatusConflict
 	case errors.Is(err, model.ErrInvalidInput):

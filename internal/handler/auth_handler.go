@@ -12,7 +12,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "authentication is not configured")
 		return
 	}
-	req, err := decode[dto.RegisterRequest](w, r)
+	req, err := decodeJSONBody[dto.RegisterRequest](w, r)
 	if err != nil {
 		writeDecodeError(w, err)
 		return
@@ -30,7 +30,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "authentication is not configured")
 		return
 	}
-	req, err := decode[dto.LoginRequest](w, r)
+	req, err := decodeJSONBody[dto.LoginRequest](w, r)
 	if err != nil {
 		writeDecodeError(w, err)
 		return
@@ -48,7 +48,7 @@ func (h *Handler) Refresh(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "authentication is not configured")
 		return
 	}
-	req, err := decode[dto.RefreshRequest](w, r)
+	req, err := decodeJSONBody[dto.RefreshRequest](w, r)
 	if err != nil {
 		writeDecodeError(w, err)
 		return
@@ -66,12 +66,12 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "authentication is not configured")
 		return
 	}
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	if err := h.auth.Logout(r.Context(), identity.SessionID); err != nil {
+	if err := h.auth.Logout(r.Context(), user.SessionID); err != nil {
 		h.writeServiceError(w, r, err)
 		return
 	}

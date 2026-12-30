@@ -11,17 +11,17 @@ import (
 )
 
 func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	request, err := decode[dto.CategoryRequest](w, r)
+	request, err := decodeJSONBody[dto.CategoryRequest](w, r)
 	if err != nil {
 		writeDecodeError(w, err)
 		return
 	}
-	category, err := h.categorySvc.CreateCategory(r.Context(), identity.ID, request.ToModel())
+	category, err := h.categorySvc.CreateCategory(r.Context(), user.ID, request.ToModel())
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -30,12 +30,12 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) ListCategories(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	categories, err := h.categorySvc.ListCategories(r.Context(), identity.ID)
+	categories, err := h.categorySvc.ListCategories(r.Context(), user.ID)
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -48,12 +48,12 @@ func (h *Handler) ListCategories(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetCategory(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	category, err := h.categorySvc.GetCategory(r.Context(), identity.ID, chi.URLParam(r, "id"))
+	category, err := h.categorySvc.GetCategory(r.Context(), user.ID, chi.URLParam(r, "id"))
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -62,19 +62,19 @@ func (h *Handler) GetCategory(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UpdateCategory(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	request, err := decode[dto.CategoryRequest](w, r)
+	request, err := decodeJSONBody[dto.CategoryRequest](w, r)
 	if err != nil {
 		writeDecodeError(w, err)
 		return
 	}
 	category := request.ToModel()
 	category.ID = chi.URLParam(r, "id")
-	updated, err := h.categorySvc.UpdateCategory(r.Context(), identity.ID, category)
+	updated, err := h.categorySvc.UpdateCategory(r.Context(), user.ID, category)
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -83,12 +83,12 @@ func (h *Handler) UpdateCategory(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) DeleteCategory(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	if err := h.categorySvc.DeleteCategory(r.Context(), identity.ID, chi.URLParam(r, "id")); err != nil {
+	if err := h.categorySvc.DeleteCategory(r.Context(), user.ID, chi.URLParam(r, "id")); err != nil {
 		h.writeServiceError(w, r, err)
 		return
 	}
@@ -96,17 +96,17 @@ func (h *Handler) DeleteCategory(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CreateTransaction(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	request, err := decode[dto.TransactionRequest](w, r)
+	request, err := decodeJSONBody[dto.TransactionRequest](w, r)
 	if err != nil {
 		writeDecodeError(w, err)
 		return
 	}
-	transaction, err := h.transactionSvc.CreateTransaction(r.Context(), identity.ID, request.ToModel())
+	transaction, err := h.transactionSvc.CreateTransaction(r.Context(), user.ID, request.ToModel())
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -115,7 +115,7 @@ func (h *Handler) CreateTransaction(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) ListTransactions(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
@@ -125,7 +125,7 @@ func (h *Handler) ListTransactions(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	page, err := h.transactionSvc.ListTransactions(r.Context(), identity.ID, query)
+	page, err := h.transactionSvc.ListTransactions(r.Context(), user.ID, query)
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -134,12 +134,12 @@ func (h *Handler) ListTransactions(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetTransaction(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	transaction, err := h.transactionSvc.GetTransaction(r.Context(), identity.ID, chi.URLParam(r, "id"))
+	transaction, err := h.transactionSvc.GetTransaction(r.Context(), user.ID, chi.URLParam(r, "id"))
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -148,19 +148,19 @@ func (h *Handler) GetTransaction(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UpdateTransaction(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	request, err := decode[dto.TransactionRequest](w, r)
+	request, err := decodeJSONBody[dto.TransactionRequest](w, r)
 	if err != nil {
 		writeDecodeError(w, err)
 		return
 	}
 	transaction := request.ToModel()
 	transaction.ID = chi.URLParam(r, "id")
-	updated, err := h.transactionSvc.UpdateTransaction(r.Context(), identity.ID, transaction)
+	updated, err := h.transactionSvc.UpdateTransaction(r.Context(), user.ID, transaction)
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -169,12 +169,12 @@ func (h *Handler) UpdateTransaction(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) DeleteTransaction(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	if err := h.transactionSvc.DeleteTransaction(r.Context(), identity.ID, chi.URLParam(r, "id")); err != nil {
+	if err := h.transactionSvc.DeleteTransaction(r.Context(), user.ID, chi.URLParam(r, "id")); err != nil {
 		h.writeServiceError(w, r, err)
 		return
 	}
@@ -182,7 +182,7 @@ func (h *Handler) DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) FinancialSummary(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
@@ -192,7 +192,7 @@ func (h *Handler) FinancialSummary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	summary, err := h.analyticsSvc.GetFinancialSummary(r.Context(), identity.ID, from, to)
+	summary, err := h.analyticsSvc.GetFinancialSummary(r.Context(), user.ID, from, to)
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
@@ -201,7 +201,7 @@ func (h *Handler) FinancialSummary(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CategorySpending(w http.ResponseWriter, r *http.Request) {
-	identity, ok := identityFromContext(r.Context())
+	user, ok := userFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
@@ -211,7 +211,7 @@ func (h *Handler) CategorySpending(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	spending, err := h.analyticsSvc.GetCategorySpending(r.Context(), identity.ID, from, to)
+	spending, err := h.analyticsSvc.GetCategorySpending(r.Context(), user.ID, from, to)
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return

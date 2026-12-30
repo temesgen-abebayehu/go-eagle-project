@@ -27,6 +27,18 @@ type RefreshSession struct {
 	CreatedAt  pgtype.Timestamptz
 }
 
+type Report struct {
+	ID           pgtype.UUID
+	UserID       pgtype.UUID
+	FromDate     pgtype.Timestamptz
+	ToDate       pgtype.Timestamptz
+	Status       string
+	Result       []byte
+	ErrorMessage string
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+}
+
 type Transaction struct {
 	ID          pgtype.UUID
 	UserID      pgtype.UUID

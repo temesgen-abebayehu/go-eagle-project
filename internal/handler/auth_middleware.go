@@ -9,7 +9,7 @@ import (
 	"practice/internal/security"
 )
 
-type identityContextKey struct{}
+type userContextKey struct{}
 
 func RequireAuth(tokens *security.TokenManager, sessions model.ISessionStore) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -23,18 +23,18 @@ func RequireAuth(tokens *security.TokenManager, sessions model.ISessionStore) fu
 				writeError(w, http.StatusUnauthorized, "authentication required")
 				return
 			}
-			identity, err := tokens.Parse(parts[1])
+			user, err := tokens.Parse(parts[1])
 			if err != nil {
 				writeError(w, http.StatusUnauthorized, "invalid authentication token")
 				return
 			}
-			session, err := sessions.Get(r.Context(), identity.SessionID)
-			if err != nil || session.UserID != identity.ID {
+			session, err := sessions.Get(r.Context(), user.SessionID)
+			if err != nil || session.UserID != user.ID {
 				writeError(w, http.StatusUnauthorized, "invalid authentication session")
 				return
 			}
-			identity.Role = session.Role
-			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), identityContextKey{}, identity)))
+			user.Role = session.Role
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), userContextKey{}, user)))
 		})
 	}
 }
@@ -42,12 +42,12 @@ func RequireAuth(tokens *security.TokenManager, sessions model.ISessionStore) fu
 func RequireRole(role string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			identity, ok := identityFromContext(r.Context())
+			user, ok := userFromContext(r.Context())
 			if !ok {
 				writeError(w, http.StatusUnauthorized, "authentication required")
 				return
 			}
-			if identity.Role != role {
+			if user.Role != role {
 				writeError(w, http.StatusForbidden, "insufficient permissions")
 				return
 			}
@@ -56,7 +56,7 @@ func RequireRole(role string) func(http.Handler) http.Handler {
 	}
 }
 
-func identityFromContext(ctx context.Context) (model.AuthenticatedUser, bool) {
-	v, ok := ctx.Value(identityContextKey{}).(model.AuthenticatedUser)
+func userFromContext(ctx context.Context) (model.AuthenticatedUser, bool) {
+	v, ok := ctx.Value(userContextKey{}).(model.AuthenticatedUser)
 	return v, ok
 }

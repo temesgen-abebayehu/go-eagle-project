@@ -171,3 +171,23 @@ Intermediate Exercises (optional)
  - Database indexing and query optimization.
 
 Expected Deliverable: A working Expense Tracker API with database persistence, validation, and ownership checks.
+
+
+Task 4: Go Concurrency and Background Processing
+Objective: Understand Go concurrency and apply it to background processing.
+Technologies: Goroutines, Channels, sync.WaitGroup, sync.Mutex, Context, Worker Pools.
+Required Implementation
+ 1. Learn goroutines by running independent functions concurrently.
+ 2. Use channels to communicate between goroutines.
+ 3. Use sync.WaitGroup to wait for concurrent tasks.
+ 4. Use sync.Mutex to protect shared data.
+ 5. Implement a simple worker pool.
+ 6. Generate financial reports in the background without blocking HTTP requests.
+ 7. Use Context for cancellation and timeouts.
+Intermediate Exercises (optional)
+ - Generate reports concurrently for multiple users.
+ - Implement a worker pool with configurable worker counts.
+ - Send email notifications asynchronously.
+ - Handle worker errors and graceful shutdown.
+ - Run go test -race to identify race conditions.
+Expected Deliverable: A working background processing system using goroutines, channels, and worker pools.

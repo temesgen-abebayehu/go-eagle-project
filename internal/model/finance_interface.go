@@ -46,3 +46,17 @@ type IAnalyticsService interface {
 	GetFinancialSummary(ctx context.Context, userID string, from, to time.Time) (FinancialSummary, error)
 	GetCategorySpending(ctx context.Context, userID string, from, to time.Time) ([]CategorySpending, error)
 }
+
+type IReportRepository interface {
+	CreateReport(ctx context.Context, report Report) (Report, error)
+	GetReport(ctx context.Context, userID, reportID string) (Report, error)
+	MarkReportRunning(ctx context.Context, reportID string) (bool, error)
+	MarkReportCompleted(ctx context.Context, reportID string, result ReportResult) error
+	MarkReportFailed(ctx context.Context, reportID, message string) error
+	MarkReportCancelled(ctx context.Context, reportID, message string) error
+}
+
+type IReportService interface {
+	CreateReport(ctx context.Context, userID string, request ReportRequest) (Report, error)
+	GetReport(ctx context.Context, userID, reportID string) (Report, error)
+}

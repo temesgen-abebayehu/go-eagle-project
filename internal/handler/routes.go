@@ -39,6 +39,9 @@ func (h *Handler) Routes() http.Handler {
 
 		protected.Get("/analytics/summary", h.FinancialSummary)
 		protected.Get("/analytics/spending-by-category", h.CategorySpending)
+
+		protected.Post("/reports", h.CreateReport)
+		protected.Get("/reports/{id}", h.GetReport)
 	})
 
 	router.Group(func(admin chi.Router) {
